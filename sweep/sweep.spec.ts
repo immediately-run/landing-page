@@ -17,6 +17,7 @@ import {
 } from "@immediately-run/verify-checks/sweep";
 import { ratchet } from "@immediately-run/verify-checks/baseline";
 import { sweepRoutes } from "../src/lib/sweepRoutes";
+import { fulfillBrandFont, linkBrandFonts } from "./brandFonts";
 
 const OUT_DIR = path.resolve(process.cwd(), "sweep/.out");
 
@@ -78,9 +79,10 @@ for (const vp of VIEWPORTS) {
     const page = await context.newPage();
 
     // Hermetic: continue same-origin, abort everything else
-    await page.route("**/*", (route) => {
+    await page.route("**/*", async (route) => {
       try {
         const u = new URL(route.request().url());
+        if (await fulfillBrandFont(route, u)) return;
         if (u.origin === baseURL) {
           return route.continue();
         }
@@ -97,6 +99,7 @@ for (const vp of VIEWPORTS) {
         "root";
 
       await page.goto(url, { waitUntil: "domcontentloaded" });
+      await linkBrandFonts(page);
       await page
         .waitForLoadState("networkidle", { timeout: 1000 })
         .catch(() => {});
