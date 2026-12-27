@@ -58,11 +58,6 @@ const VIEWPORTS = [
   },
 ];
 
-const SWEEP_ALLOWED_ORIGINS = new Set([
-  "fonts.googleapis.com",
-  "fonts.gstatic.com",
-]);
-
 const allFindings: string[] = [];
 
 test.beforeAll(() => {
@@ -82,11 +77,11 @@ for (const vp of VIEWPORTS) {
     });
     const page = await context.newPage();
 
-    // Hermetic: continue same-origin and fonts, abort everything else
+    // Hermetic: continue same-origin, abort everything else
     await page.route("**/*", (route) => {
       try {
         const u = new URL(route.request().url());
-        if (u.origin === baseURL || SWEEP_ALLOWED_ORIGINS.has(u.hostname)) {
+        if (u.origin === baseURL) {
           return route.continue();
         }
       } catch {
