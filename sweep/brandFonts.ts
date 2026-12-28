@@ -37,9 +37,18 @@ export const fulfillBrandFont = async (
 /** Links the fonts in the open page, and waits until the ones that it draws are there. */
 export const linkBrandFonts = async (page: Page): Promise<void> => {
   await page.addStyleTag({ url: "/fonts/brand.css" });
-  const drawn = await page.evaluate(async () => {
+  const { drawn, failed } = await page.evaluate(async () => {
     await document.fonts.ready;
-    return [...document.fonts].filter((face) => face.status === "loaded").length;
+    const faces = [...document.fonts];
+    return {
+      drawn: faces.some((face) => face.status === "loaded"),
+      failed: [...new Set(faces
+        .filter((face) => face.status === "error")
+        .map((face) => face.family))],
+    };
   });
-  if (drawn === 0) throw new Error("the page draws none of the brand fonts");
+  if (failed.length > 0) {
+    throw new Error(`brand fonts failed to load: ${failed.join(", ")}`);
+  }
+  if (!drawn) throw new Error("the page draws none of the brand fonts");
 };
