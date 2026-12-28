@@ -81,7 +81,7 @@ Legacy `#/…` URLs still work: they redirect once, on boot, to the path spellin
   `location.pathname` in `vite dev`.
 - `src/components/SiteLink.tsx` — every in-site link. Renders a real href so copy-link and
   open-in-new-tab work, intercepts the plain click so navigation stays in place.
-- `src/index.css` — fonts, theme variables, resets. `src/App.css` — shell + home layout.
+- `src/index.css` — theme variables, resets. `src/App.css` — shell + home layout.
 - `src/components/` — the shell (Nav, Footer, Search) and the home-page sections;
   one default-exported component per file.
 - `src/sections/<name>/` — each routed section (showcase, apps, docs, tutorials,
